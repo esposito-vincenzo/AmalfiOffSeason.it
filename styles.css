@@ -1,0 +1,142 @@
+:root {
+  --night: #10303a;
+  --sea: #0a2028;
+  --stone: #ede4d0;
+  --stone-soft: #c9c1ae;
+  --lemon: #f4c430;
+  --line: #2a4c56;
+  --display: "Libre Baskerville", Baskerville, Georgia, serif;
+  --text: "Mulish", "Avenir Next", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--sea); }
+
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--stone);
+  font: 400 1.0625rem/1.7 var(--text);
+}
+
+a { color: var(--lemon); }
+a:focus-visible, .button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; }
+
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.25; }
+h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin: 0 0 0.5rem; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  background: var(--sea);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--stone);
+  font-family: var(--display);
+  text-decoration: none;
+}
+
+.brand img { border-radius: 50%; }
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--lemon);
+  color: var(--sea);
+  border: 2px solid var(--lemon);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover { background: #ffd95c; border-color: #ffd95c; }
+.button.small { padding: 0.4rem 1rem; font-size: 0.9rem; }
+.button.ghost { background: transparent; color: var(--stone); border-color: var(--stone-soft); }
+.button.ghost:hover { background: var(--night); }
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(72vh, 620px);
+  padding: 3rem 1rem 6rem;
+  text-align: center;
+  background: var(--night) url("hero.svg") center bottom / cover no-repeat;
+}
+
+.hero h1 { font-size: clamp(2.1rem, 7vw, 4.6rem); letter-spacing: 0.04em; margin: 0 0 0.5rem; }
+.lede { margin: 0 0 1.75rem; color: var(--lemon); font-size: clamp(1.05rem, 2.4vw, 1.4rem); }
+
+.wrap { width: min(100% - 2rem, 1100px); margin: 0 auto; padding: 3.5rem 0 0; }
+
+.notice {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  margin-top: 3rem;
+  background: var(--night);
+  border-radius: 12px;
+}
+
+.notice p { margin: 0 0 1.25rem; color: var(--stone-soft); }
+.intro { margin: 0 0 1.75rem; color: var(--stone-soft); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  background: var(--night);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--stone);
+  text-decoration: none;
+}
+
+a.card:hover { border-color: var(--lemon); }
+.card.muted { background: transparent; color: var(--stone-soft); }
+.card strong { font: 400 1.1rem/1.4 var(--display); }
+.num { color: var(--lemon); font-size: 0.85rem; font-weight: 700; }
+.town { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.teaser { color: var(--stone-soft); font-size: 0.95rem; }
+.status { margin-top: auto; padding-top: 0.6rem; color: var(--stone-soft); font-size: 0.85rem; }
+.status.live { color: var(--lemon); font-weight: 700; }
+
+.player { aspect-ratio: 16 / 9; margin: 1rem 0 1.5rem; background: var(--night); border-radius: 12px; overflow: hidden; }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.feature-title { font-family: var(--display); font-size: 1.2rem; }
+
+.about { max-width: 720px; }
+.story { max-width: 760px; }
+.story h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: 0 0 1rem; }
+.story h2 { margin-top: 2.5rem; font-size: 1.4rem; }
+.eyebrow { margin: 0 0 0.5rem; color: var(--lemon); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.notice-inline { padding: 1rem 1.25rem; background: var(--night); border-left: 3px solid var(--lemon); border-radius: 4px; }
+.sources { padding-left: 1.2rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+
+.footer {
+  margin-top: 4rem;
+  padding: 2rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--stone-soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.footer p { margin: 0.25rem 0; overflow-wrap: anywhere; }
