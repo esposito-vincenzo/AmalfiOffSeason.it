@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Amalfi Off Season static site into public/ from episodes.json."""
+import datetime
 import html
 import json
 import pathlib
@@ -72,7 +73,36 @@ def card(ep, number):
     return f'<div class="card muted">{inner}</div>'
 
 
-def home(episodes):
+def shorts_section(shorts):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    items = []
+    for short in reversed(shorts):
+        slug = e(short["slug"])
+        hidden = " hidden" if datetime.datetime.fromisoformat(short["publish_at"]) > now else ""
+        items.append(
+            f'<li class="short" data-publish="{e(short["publish_at"])}"{hidden}>'
+            f'<a href="https://www.youtube.com/shorts/{e(short["youtube_id"])}" rel="noopener">'
+            f'<video src="assets/shorts/{slug}.mp4" poster="assets/shorts/{slug}.jpg" width="540" height="960" '
+            'muted playsinline preload="metadata" aria-hidden="true"></video>'
+            f'<span class="short-title">{e(short["title"])}</span></a></li>'
+        )
+    return f"""<section class="wrap shorts" aria-label="Latest Shorts">
+  <h2>Latest Shorts</h2>
+  <p class="intro">Ten-second stories from the coast, illustrated with AI. They play silently here: open one to watch it with sound on YouTube.</p>
+  <ul class="shorts-track">
+{chr(10).join(items)}
+  </ul>
+  <div class="shorts-controls">
+    <button class="shorts-prev" type="button" aria-label="Previous Short"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+    <button class="shorts-toggle" type="button" aria-label="Pause the Shorts"><svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <button class="shorts-next" type="button" aria-label="Next Short"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <span class="shorts-count" aria-live="off"></span>
+  </div>
+  <script src="assets/shorts.js" defer></script>
+</section>"""
+
+
+def home(episodes, shorts):
     live = [ep for ep in episodes if ep["youtube_id"]]
     if live:
         featured = (
@@ -93,6 +123,7 @@ def home(episodes):
     <a class="button" href="{CHANNEL}" rel="noopener">Watch on YouTube</a>
   </div>
 </section>
+{shorts_section(shorts)}
 {featured}
 <section class="wrap">
   <h2>13 Towns, One Winter</h2>
@@ -140,14 +171,17 @@ def hero_art():
 
 def main():
     episodes = json.loads((ROOT / "episodes.json").read_text())
+    shorts = json.loads((ROOT / "shorts.json").read_text())
     if PUBLIC.exists():
         shutil.rmtree(PUBLIC)
     (PUBLIC / "assets").mkdir(parents=True)
     (PUBLIC / "stories").mkdir()
     shutil.copy(ROOT / "styles.css", PUBLIC / "assets" / "styles.css")
+    shutil.copy(ROOT / "shorts.js", PUBLIC / "assets" / "shorts.js")
+    shutil.copytree(ROOT / "shorts", PUBLIC / "assets" / "shorts")
     shutil.copy(BRAND / "logo-800.svg", PUBLIC / "assets" / "logo.svg")
     (PUBLIC / "assets" / "hero.svg").write_text(hero_art())
-    (PUBLIC / "index.html").write_text(home(episodes))
+    (PUBLIC / "index.html").write_text(home(episodes, shorts))
     for ep in episodes:
         if ep["story"] or ep["youtube_id"]:
             (PUBLIC / "stories" / f'{ep["slug"]}.html').write_text(story(ep))

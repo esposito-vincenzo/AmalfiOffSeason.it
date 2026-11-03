@@ -90,6 +90,93 @@ h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin: 0 0 0.5rem; }
 .notice p { margin: 0 0 1.25rem; color: var(--stone-soft); }
 .intro { margin: 0 0 1.75rem; color: var(--stone-soft); }
 
+.shorts { --short: clamp(200px, 60vw, 270px); }
+
+.shorts-track {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.25rem calc(50% - var(--short) / 2);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.shorts-track::-webkit-scrollbar { display: none; }
+
+.short {
+  flex: 0 0 var(--short);
+  scroll-snap-align: center;
+  opacity: 0.45;
+  transition: opacity 0.3s;
+}
+
+.short[hidden] { display: none; }
+.short.is-active { opacity: 1; }
+
+.short a { display: block; color: var(--stone); text-decoration: none; }
+.short a:hover .short-title { color: var(--lemon); }
+.short a:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; border-radius: 12px; }
+
+.short video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: var(--night);
+  border-radius: 12px;
+}
+
+.short-title { display: block; margin-top: 0.6rem; font: 400 0.95rem/1.4 var(--display); text-align: center; }
+
+.shorts-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.shorts-controls[hidden], .shorts-controls [hidden] { display: none; }
+
+.shorts-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--stone-soft);
+  border-radius: 50%;
+  color: var(--stone);
+  cursor: pointer;
+}
+
+.shorts-controls button:hover { border-color: var(--lemon); color: var(--lemon); }
+.shorts-controls button:focus-visible { outline: 3px solid var(--lemon); outline-offset: 3px; }
+
+.shorts-controls svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-play { display: none; }
+.is-paused .icon-play { display: block; fill: currentColor; }
+.is-paused .icon-pause { display: none; }
+
+.shorts-count { min-width: 3rem; color: var(--stone-soft); font-size: 0.9rem; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .short { transition: none; }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
