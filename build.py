@@ -13,6 +13,22 @@ BRAND = ROOT / "brand"
 CHANNEL = "https://www.youtube.com/@AmalfiOffSeason"
 SUBSCRIBE = CHANNEL + "?sub_confirmation=1"
 EMAIL = "amalfioffseason@gmail.com"
+SCHEDULE = "A new episode every Friday at 3 pm, Italian time."
+# Scrive la data del prossimo venerdì alle 15 (ora italiana) negli elementi con data-next-friday.
+NEXT_FRIDAY_JS = """<script>
+(() => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Rome", weekday: "short",
+    year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23"})
+    .formatToParts(new Date()).map(p => [p.type, p.value]));
+  const today = new Date(Date.UTC(+parts.year, parts.month - 1, +parts.day));
+  let days = (5 - today.getUTCDay() + 7) % 7;
+  if (days === 0) days = 7;  // il sito si aggiorna quando esce l'episodio del venerdì
+  today.setUTCDate(today.getUTCDate() + days);
+  const label = "on " + today.toLocaleDateString("en-GB",
+    {timeZone: "UTC", weekday: "long", day: "numeric", month: "long"});
+  document.querySelectorAll("[data-next-friday]").forEach(el => { el.textContent = label; });
+})();
+</script>"""
 FONTS = (
     "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400"
     "&family=Mulish:wght@400;600;700&display=swap"
@@ -102,12 +118,24 @@ def shorts_section(shorts):
 </section>"""
 
 
+def next_up(episodes):
+    upcoming = [ep for ep in episodes if not ep["youtube_id"] and ep["title"]]
+    if not upcoming:
+        return ""
+    ep = upcoming[0]
+    return (
+        f'<p class="next">Next episode: <strong>{e(ep["title"])}</strong> ({e(ep["town"])}), '
+        '<span data-next-friday>on Friday</span> at 3 pm, Italian time.</p>'
+    )
+
+
 def home(episodes, shorts):
     live = [ep for ep in episodes if ep["youtube_id"]]
     if live:
         featured = (
             f'<section class="wrap feature"><h2>Latest episode</h2>{player(live[-1])}'
-            f'<p class="feature-title"><a href="stories/{e(live[-1]["slug"])}.html">{e(live[-1]["title"])}</a></p></section>'
+            f'<p class="feature-title"><a href="stories/{e(live[-1]["slug"])}.html">{e(live[-1]["title"])}</a></p>'
+            f'{next_up(episodes)}{NEXT_FRIDAY_JS}</section>'
         )
     else:
         featured = (
@@ -120,6 +148,7 @@ def home(episodes, shorts):
   <div class="hero-text">
     <h1>Amalfi Off Season</h1>
     <p class="lede">The stories that stay when the crowds go home.</p>
+    <p class="schedule">{SCHEDULE}</p>
     <a class="button" href="{CHANNEL}" rel="noopener">Watch on YouTube</a>
   </div>
 </section>
@@ -127,7 +156,7 @@ def home(episodes, shorts):
 {featured}
 <section class="wrap">
   <h2>13 Towns, One Winter</h2>
-  <p class="intro">Every town on the Amalfi Coast, one true story each.</p>
+  <p class="intro">Every town on the Amalfi Coast, one true story each. {SCHEDULE}</p>
   <div class="grid">
 {cards}
   </div>
@@ -145,7 +174,7 @@ def home(episodes, shorts):
 
 
 def story(ep):
-    video = player(ep) if ep["youtube_id"] else '<p class="notice-inline">The video for this story is coming soon.</p>'
+    video = player(ep) if ep["youtube_id"] else f'<p class="notice-inline">The video for this story is coming soon. {SCHEDULE}</p>'
     paragraphs = "".join(f"<p>{e(p)}</p>" for p in ep["story"])
     sources = "".join(
         f'<li><a href="{e(url)}" rel="noopener">{e(name)}</a></li>' for name, url in ep["sources"]
