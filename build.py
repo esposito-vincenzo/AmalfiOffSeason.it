@@ -3,6 +3,7 @@
 import datetime
 import html
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -22,9 +23,9 @@ NEXT_FRIDAY_JS = """<script>
     .formatToParts(new Date()).map(p => [p.type, p.value]));
   const today = new Date(Date.UTC(+parts.year, parts.month - 1, +parts.day));
   let days = (5 - today.getUTCDay() + 7) % 7;
-  if (days === 0) days = 7;  // il sito si aggiorna quando esce l'episodio del venerdì
+  if (days === 0 && +parts.hour >= 15) days = 7;
   today.setUTCDate(today.getUTCDate() + days);
-  const label = "on " + today.toLocaleDateString("en-GB",
+  const label = days === 0 ? "today" : "on " + today.toLocaleDateString("en-GB",
     {timeZone: "UTC", weekday: "long", day: "numeric", month: "long"});
   document.querySelectorAll("[data-next-friday]").forEach(el => { el.textContent = label; });
 })();
@@ -104,7 +105,7 @@ def shorts_section(shorts):
         )
     return f"""<section class="wrap shorts" aria-label="Latest Shorts">
   <h2>Latest Shorts</h2>
-  <p class="intro">Ten-second stories from the coast, illustrated with AI. They play silently here: open one to watch it with sound on YouTube.</p>
+  <p class="intro">Short stories from the coast, illustrated with AI. They play silently here: open one to watch it with sound on YouTube.</p>
   <ul class="shorts-track">
 {chr(10).join(items)}
   </ul>
@@ -198,8 +199,25 @@ def hero_art():
     return svg.replace('width="2560" height="1440"', 'preserveAspectRatio="xMidYMid slice"', 1)
 
 
+def released(episodes):
+    """Un episodio programmato resta "in arrivo" finché non arriva la sua ora di uscita.
+
+    Il sito viene ricostruito ogni giorno dopo le 15 (vedi .github/workflows/deploy.yml),
+    quindi l'episodio compare da solo. SHOW_SCHEDULED=1 lo mostra subito, per l'anteprima.
+    """
+    now = datetime.datetime.now(datetime.timezone.utc)
+    out = []
+    for ep in episodes:
+        ep = dict(ep)
+        due = ep.get("publish_at")
+        if due and datetime.datetime.fromisoformat(due) > now and not os.environ.get("SHOW_SCHEDULED"):
+            ep["youtube_id"] = ""
+        out.append(ep)
+    return out
+
+
 def main():
-    episodes = json.loads((ROOT / "episodes.json").read_text())
+    episodes = released(json.loads((ROOT / "episodes.json").read_text()))
     shorts = json.loads((ROOT / "shorts.json").read_text())
     if PUBLIC.exists():
         shutil.rmtree(PUBLIC)

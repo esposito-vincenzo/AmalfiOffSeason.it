@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Ricostruisce il sito ogni giorno poco dopo le 15 italiane (13:05 UTC in estate, 14:05 in inverno),
+  # così episodi e Short programmati compaiono da soli.
+  schedule:
+    - cron: "5 13,14 * * *"
 
 permissions:
   contents: read
