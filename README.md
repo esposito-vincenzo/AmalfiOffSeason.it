@@ -54,7 +54,7 @@ Episodes are illustrated and narrated with the help of AI. Every script is check
 Requirements: **Python 3.10+**.
 
 ```bash
-git clone https://github.com/vincenzo-esposit0/AmalfiOffSeason.it.git
+git clone https://github.com/esposito-vincenzo/AmalfiOffSeason.it.git
 cd AmalfiOffSeason.it
 python3 build.py
 python3 -m http.server 8123 --directory public
